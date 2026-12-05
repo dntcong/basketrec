@@ -10,8 +10,6 @@ Hệ thống gồm hai phần dùng chung một kho luật SQLite:
 - **Ứng dụng web** (`web/`): API Express (Node.js) đọc kho luật và gợi ý theo Thuật toán 3.1; giao diện React gồm cửa
   hàng có giỏ hàng, gợi ý kèm giải thích luật và trang quản trị luật, cấu hình. Đóng gói trong một container Docker.
 
-Đọc nhanh toàn bộ dự án và các luồng chạy: [docs/project-brief.md](docs/project-brief.md).
-
 ## Cấu trúc thư mục
 
 | Thư mục | Nội dung |
@@ -22,9 +20,6 @@ Hệ thống gồm hai phần dùng chung một kho luật SQLite:
 | `web/frontend/` | Giao diện React 19 + Vite |
 | `web/data/` | `schema.sql`, kho luật `basketrec.db`, ảnh minh họa và `images/credits.json` |
 | `web/tools/` | Công cụ lấy ảnh nguồn mở và sinh ca kiểm thử đối chiếu |
-| `report/` | Nguồn báo cáo (Markdown mở rộng) và công cụ dựng tệp Word |
-| `presentation/` | Script dựng bộ slide bảo vệ (`npm run build`) và quay video demo có phụ đề (`npm run demo`) |
-| `docs/` | Hướng dẫn sử dụng, tóm tắt dự án, thiết kế, kế hoạch thực hiện; `docs/defense/` là tài liệu bảo vệ (kịch bản thuyết trình, kịch bản demo, câu hỏi phản biện, mẫu ghi nhận góp ý) |
 
 ## Chạy ứng dụng bằng Docker
 
