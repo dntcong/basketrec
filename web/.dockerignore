@@ -1,0 +1,10 @@
+**/node_modules
+frontend/dist
+backend/test
+tools
+.env
+.env.*
+!.env.example
+Dockerfile
+docker-compose.yml
+.dockerignore

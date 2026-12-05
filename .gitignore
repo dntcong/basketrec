@@ -1,0 +1,39 @@
+# Moi truong Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+experiments/cache/
+
+# Node.js
+node_modules/
+web/frontend/dist/
+
+# Tep tam cua Word va he dieu hanh
+~$*
+*.tmp
+Thumbs.db
+.DS_Store
+report/build/tmp/
+
+# Cong cu trinh duyet Playwright
+.playwright-mcp/
+
+# San pham trung gian khi dung bao cao
+report/build/
+report/tools/bin/
+
+# Ket qua che do chay nhanh cua notebook
+experiments/*.quick.ipynb
+experiments/results/quick/
+experiments/results/tables/quick/
+experiments/figures/quick/
+
+# Tep lam viec cua ky nang thiet ke giao dien (anh soat, huong thiet ke)
+.taste-skill/
+
+# Tep anh Docker dong goi bang docker save (lon, phat hanh rieng)
+release/
+
+# Ban build bo slide (sinh lai bang npm run build trong presentation/)
+presentation/build/

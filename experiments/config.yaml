@@ -1,0 +1,127 @@
+# Cau hinh thuc nghiem BasketRec (Chuong 4). Duong dan tuong doi so voi thu muc experiments/.
+run_profile: full            # full | quick (co the doi bang bien moi truong BASKETREC_PROFILE)
+
+paths:
+  data_dir: ../Data
+  results_dir: results
+  tables_dir: results/tables
+  figures_dir: figures
+  cache_dir: cache
+  export_db: ../web/data/basketrec.db
+  schema_sql: ../web/data/schema.sql
+  benchmark_carts: results/api_benchmark_carts.json
+
+seeds:
+  split: 42                  # lay mau va chia tap
+  holdout: 43                # tach gio quan sat B va tap muc tieu H
+  random_baseline: 7         # doi chung Random
+  stability: [42, 44, 45, 46, 47]
+  benchmark: 2026            # chon gio hang cho do do tre API
+
+sample:
+  n_orders: 100000
+  n_train: 70000
+  n_valid: 10000
+  n_test: 20000
+
+vocab:
+  size: 5000
+
+holdout:
+  target_ratio: 0.2
+  min_basket: 2
+
+eda:
+  top_product_id: 24852            # Banana, san pham pho bien nhat; support cua no nam trong bang thong ke mau
+  support_levels: [0.01, 0.001]    # dem so san pham co support tu moi muc (n_support_001, n_support_0001)
+
+mining:
+  max_len: 3
+  min_support_grid: [0.0005, 0.001, 0.002, 0.005, 0.01, 0.03, 0.05]
+  min_confidence_grid: [0.01, 0.05, 0.1, 0.2, 0.3]
+  algorithms: [apriori, fpgrowth, eclat]
+  selection_algorithm: fpgrowth   # ba thuat toan cho cung tap muc, dung thuat toan nhanh nhat cho E3-E8
+  crosscheck_supports: [0.005, 0.01]   # doi chieu nhanh voi mlxtend truoc khi chay E1 (muc 4.3.1)
+  warmup_runs: 1
+  measured_runs: 5
+  timeout_minutes: 30
+
+scalability:
+  n_orders: [10000, 50000, 100000, 200000, 500000]
+  min_support: 0.002
+  measured_runs: 3
+
+recommend:
+  k_values: [5, 10, 20]
+  list_length: 20
+  selection_metric: ndcg@10
+  scoring_variants: [conf, lift, conf_lift, weighted_max, weighted_sum, noisy_or]
+  default_scoring: weighted_max
+  knn_neighbors: [20, 50, 100]
+
+sensitivity:
+  vocab_sizes: [1000, 2000, 5000, 10000]
+  max_len: [2, 3]
+
+bootstrap:
+  n_resamples: 10000
+  ci: 0.95
+
+groups:
+  basket_size_bins: [[1, 1], [2, 3], [4, 7], [8, 1000]]
+  popularity_tiers: [[1, 100], [101, 1000], [1001, 5000]]   # theo hang tan suat trong vocabulary
+  n_examples: 5
+
+export:
+  baseline_config: [0.01, 0.1]       # cau hinh cua ban bao cao truoc, de doi chieu tren web
+  n_benchmark_carts: 2000
+
+visual:
+  top_rules_network: 40
+  top_rules_table: 10
+  top_rules_appendix: 50
+  # Luat minh hoa Hinh 1.1: luat bang chung ma he thong chon cho gio {Organic Raspberries, Organic Hass Avocado}
+  figure_1_1_rule: {antecedent: [Organic Raspberries, Organic Hass Avocado], consequent: Bag of Organic Bananas}
+
+# E9 - do do tre API (notebook 02, chay voi container cua web/docker-compose.yml)
+api_benchmark:
+  base_url: http://127.0.0.1:8080       # IPv4: tren Docker Desktop (Windows), localhost phan giai ::1 truoc va
+  localhost_url: http://localhost:8080  # duong IPv6 cong them do tre chuyen tiep; do tuan tu rieng de so sanh
+  health_path: /api/v1/health
+  stats_path: /api/v1/stats
+  recommend_path: /api/v1/recommend
+  top_n: 10
+  timeout_seconds: 10
+  sequential_warmup: 100       # yeu cau khoi dong, khong tinh
+  sequential_requests: 1000
+  users: [10, 50, 100]         # so nguoi dung dong thoi cua Locust
+  spawn_rate: 10               # nguoi dung moi giay khi tang tai
+  duration: 2m                 # thoi gian moi muc tai
+  wait_seconds: [0.5, 1.5]     # thoi gian nghi giua hai yeu cau cua mot nguoi dung
+  report_users: 50             # muc tai dung trong phan tom tat
+  target_p95_ms: 100           # muc tieu phi chuc nang: p95 duoi 100 ms
+  little_tolerance: 0.05       # sai lech toi da giua N va lambda x (W + Z) de coi la nhat quan
+  histogram_bins: 40
+  slow_ms: 10                  # nguong dem yeu cau cham khi nhan xet duoi phan bo do tre
+
+# Che do quick: chay nhanh toan bo quy trinh de kiem tra (khong dung cho so lieu bao cao)
+quick:
+  sample: {n_orders: 20000, n_train: 14000, n_valid: 2000, n_test: 4000}
+  mining:
+    min_support_grid: [0.005, 0.01, 0.05]
+    min_confidence_grid: [0.05, 0.2]
+    measured_runs: 1
+    timeout_minutes: 5
+  scalability: {n_orders: [5000, 10000], measured_runs: 1}
+  recommend: {knn_neighbors: [20, 50]}
+  sensitivity: {vocab_sizes: [1000, 5000], max_len: [2, 3]}
+  bootstrap: {n_resamples: 500}
+  seeds: {stability: [42, 44]}
+  export: {n_benchmark_carts: 100}
+  api_benchmark: {sequential_warmup: 10, sequential_requests: 100, users: [5, 10], duration: 20s, report_users: 10}
+  paths:                     # ket qua che do quick ghi vao duong dan rieng, khong de len ket qua that
+    results_dir: results/quick
+    tables_dir: results/tables/quick
+    figures_dir: figures/quick
+    export_db: cache/basketrec_quick.db
+    benchmark_carts: results/quick/api_benchmark_carts.json

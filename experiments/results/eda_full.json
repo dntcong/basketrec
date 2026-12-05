@@ -1,0 +1,20 @@
+{
+ "n_orders": 3421083,
+ "n_users": 206209,
+ "n_orders_prior": 3214874,
+ "n_orders_train": 131209,
+ "n_orders_test": 75000,
+ "n_rows_prior": 32434489,
+ "n_rows_train": 1384617,
+ "n_products": 49688,
+ "n_aisles": 134,
+ "n_departments": 21,
+ "n_products_in_prior": 49677,
+ "avg_basket_prior": 10.088883421247614,
+ "missing_prior": 0,
+ "duplicate_pairs_prior": 0,
+ "unknown_products_prior": 0,
+ "orders_per_user_min": 4,
+ "orders_per_user_mean": 16.590367054784224,
+ "orders_per_user_max": 100
+}

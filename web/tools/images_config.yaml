@@ -1,0 +1,366 @@
+# Cau hinh cong cu lay anh san pham (web/tools/fetch_images.py). Duong dan tuong doi so voi thu muc web/tools.
+db_path: ../data/basketrec.db
+output_dir: ../data/images
+n_products: 250                 # so san pham pho bien nhat cua cau hinh mac dinh can anh rieng
+min_product_share: 0.7          # --check: ty le toi thieu san pham co anh rieng (con lai dung anh quay hang)
+image_size: 320                 # canh anh vuong sau khi cat giua (px)
+min_source_size: 240            # bo anh nguon nho hon kich thuoc nay
+webp_quality: 82
+candidates_per_query: 8
+request_delay_seconds: 0.5      # nghi toi thieu giua hai yeu cau toi cung mot may chu
+host_delays:                    # may chu gioi han toc do chat hon
+  upload.wikimedia.org: 2.5
+  commons.wikimedia.org: 1.0
+timeout_seconds: 25
+openverse_timeout_seconds: 10   # Openverse cham va hay loi 504: chi thu ngan
+retry_after_cap_seconds: 15     # cho toi da khi bi gioi han toc do (HTTP 429), roi thu lai mot lan
+max_retries: 1
+commons_thumb_width: 400        # anh thu nho du lon cho anh 320 px
+commons_batch_titles: 50        # so ten tep moi lan hoi giay phep
+# Thu tu nguon cho tung loai anh (nhanh, on dinh truoc)
+sources:
+  products: [commons, openfoodfacts, openverse]
+  aisles: [commons, openverse]
+user_agent: "BasketRecImageFetcher/1.0 (university thesis demo; no personal data)"
+licenses: [cc0, pdm, by, by-sa]  # chi nhan CC0, phan cong cong, CC BY, CC BY-SA
+
+endpoints:
+  openverse: https://api.openverse.org/v1/images/
+  commons: https://commons.wikimedia.org/w/api.php
+  openfoodfacts: https://world.openfoodfacts.org/cgi/search.pl
+  openfoodfacts_product: https://world.openfoodfacts.org/product/
+
+# Open Food Facts khong tra giay phep cua tung anh: moi anh dung chung giay phep va ghi cong nay
+openfoodfacts_credit: {creator: Open Food Facts contributors, license: by-sa, license_version: "3.0"}
+
+# Tu bo khi rut gon ten san pham thanh tu khoa tim anh
+drop_words: [organic, bag, of, large, small, medium, extra, fresh, natural, original, classic, premium, pack, count,
+             fl, oz, lb, lbs, ct, gallon, half, quart, pint]
+
+# San pham co y de khong co anh rieng (giao dien dung anh quay hang): da thu nhieu tu khoa van ra anh sai chu de
+no_image_products: [38689, 16759, 6046, 33787, 44632, 23909, 28849]
+
+# Tu khoa thay the cho ten qua chung chung hoac de tim nham (khoa la product_id hoac aisle_id)
+query_overrides:
+  products:
+    8424: broccoli
+    34126: parsley
+    21405: radish
+    11520: chicken eggs
+    30233: brown eggs carton
+    16953: peanut butter
+    44422: rolled oats
+    19057: fuji apple
+    43961: baby carrots
+    48679: sweet potatoes
+    31683: glass of orange juice
+    43295: almond milk
+    39475: greek yogurt
+    20842: greek yogurt
+    33754: greek yogurt
+    18523: greek yogurt
+    4957: blueberry yogurt
+    33787: yogurt with fruit
+    44632: grapefruit soda
+    26620: flavored sparkling water
+    5479: sparkling mineral water glass
+    26165: bottled water
+    47672: bacon
+    13870: pea snacks
+    43772: grape tomatoes
+    7781: string cheese
+    28465: icelandic skyr
+    17600: yogurt cup
+    38400: broccolini
+    24799: skyr
+    30169: greek yogurt
+    40571: cherry yogurt
+    2086: toilet paper
+    21903: Spinacia oleracea
+    47209: avocado fruit cut
+    27845: milk bottle
+    45066: apple fruit red
+    30391: sliced cucumber
+    49683: small cucumbers
+    49235: coffee creamer
+    21616: arugula leaves
+    28985: kale leaves
+    27086: cream pitcher
+    21938: green bell peppers
+    19660: water bottle
+    46667: ginger rhizome
+    25890: raw chicken breast
+    23909: milk glass
+    33731: grated parmesan cheese
+    15290: orange capsicum
+    18465: brown chicken eggs
+    3957: young coconut
+    34358: garlic bulbs
+    38689: glass of milk
+    16759: carrots with leaves
+    37687: mixed salad greens
+    24489: fresh strawberries
+    22963: sliced turkey breast
+    42768: chickpeas
+    26369: plum tomatoes
+    42828: cream cheese
+    28849: cooked black beans
+    38293: minced meat
+    8021: paper towel roll
+    18531: heavy cream
+    31553: fresh ginger
+    260: cantaloupe slices
+    24830: romaine lettuce
+    6046: chicken fillets
+    10246: celery
+    47734: green cabbage
+    1940: gallon of milk
+    23165: leeks
+    33120: beaten egg whites
+    23375: tomato sauce
+    8859: spring water bottle
+    26283: corn on the cob
+    29447: bottle of milk
+    41290: lemonade drink
+    34448: vegetable chips
+    32478: glass milk bottle
+    43154: sparkling water
+    40174: milk poured into glass
+    20119: sparkling water can
+    45535: chicken broth
+    35547: baby kale leaves
+    48364: sweet onions
+    23288: distilled water bottle
+    2966: green coconut drink
+    46654: eggs in carton
+    15937: shallot bulbs
+    16797: strawberry fruit
+    12341: Hass avocados
+    37067: banana bunch
+  aisles:
+    6: grocery products
+    100: supermarket aisle
+    11: cough syrup
+    31: supermarket refrigerator
+    33: kosher food
+    47: vitamin pills
+    70: probiotic yogurt drink
+    87: household cleaning products
+    118: first aid kit
+    132: cosmetics
+    133: pain relief cream
+    3: granola bar
+    23: popcorn bowl
+    53: whipped cream
+    64: sports drink
+    65: protein shake
+    67: tapenade
+    68: rice grains
+    89: salad dressing
+    97: baking ingredients
+    98: fruit juice
+    101: scented candle
+    102: baby bath
+    105: cake mix
+    110: olives
+    130: oatmeal porridge
+    2: cheese platter
+    4: instant noodle cup
+    8: cakes pastries display
+    10: kitchen utensils
+    18: dried apricots
+    20: toothbrush toothpaste
+    25: bar soap
+    27: beer bottles
+    35: raw chicken
+    39: fish market counter
+    40: dog food
+    41: cat food
+    44: eye drops
+    49: packaged chicken
+    50: dried fruit snack
+    51: salsa dip
+    52: frozen waffles
+    54: paper towels
+    55: shaving razor
+    57: granola bowl
+    58: frozen bread rolls
+    59: canned beans
+    73: cosmetic cream
+    75: laundry basket
+    79: pizza frozen food
+    84: milk bottles
+    86: egg tray
+    93: breakfast pastries
+    107: potato chips
+    123: packaged salad
+    128: tortillas
+    129: spring rolls
+    131: spaghetti pasta
+    134: champagne glasses
+
+# URL anh bi loai sau khi soat bang mat (sai chu de, chat luong kem)
+exclude_urls:
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Salmon_Spinach_Panzanella.jpg/960px-Salmon_Spinach_Panzanella.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://live.staticflickr.com/1419/552323408_a6c62a2817_b.jpg"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Casein_%28_Milk_Protein%29_Precipitation.jpg/500px-Casein_%28_Milk_Protein%29_Precipitation.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Honeycrisp_apple_orchard.jpg/500px-Honeycrisp_apple_orchard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Cucumber_in_jaffna.JPG/500px-Cucumber_in_jaffna.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Kirby_cucumber_plants.jpg/500px-Kirby_cucumber_plants.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Some_Organic_Peroxides_along_with_their_Half-life_and_SADT.jpg/500px-Some_Organic_Peroxides_along_with_their_Half-life_and_SADT.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/President%27s_Choice_Sparkling_Water%2C_Root_Beer_Flavour_%28English_side%29%2C_2026-02-13.jpg/500px-President%27s_Choice_Sparkling_Water%2C_Root_Beer_Flavour_%28English_side%29%2C_2026-02-13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/%D0%9F%D0%B5%D1%87%D0%B5%D0%BD_%D0%BC%D0%B0%D0%BB_%D0%BE%D0%BA%D1%82%D0%BE%D0%BF%D0%BE%D0%B4%2C_%D1%81%D0%BE_%D0%B7%D0%B5%D0%BB%D0%B5%D0%BD%D1%87%D1%83%D0%BA_%D0%B8_%D0%BE%D0%B2%D0%BE%D1%88%D1%98%D0%B5.jpg/500px-%D0%9F%D0%B5%D1%87%D0%B5%D0%BD_%D0%BC%D0%B0%D0%BB_%D0%BE%D0%BA%D1%82%D0%BE%D0%BF%D0%BE%D0%B4%2C_%D1%81%D0%BE_%D0%B7%D0%B5%D0%BB%D0%B5%D0%BD%D1%87%D1%83%D0%BA_%D0%B8_%D0%BE%D0%B2%D0%BE%D1%88%D1%98%D0%B5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Detroitkalesbldg.jpg/500px-Detroitkalesbldg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Ansel-adams-monolith-the-face-of-half-dome_-_edit1.jpg/500px-Ansel-adams-monolith-the-face-of-half-dome_-_edit1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Pepper_No._30.jpg/500px-Pepper_No._30.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Orange_Spring_Mound_at_Mammoth_Hot_Springs.jpg/500px-Orange_Spring_Mound_at_Mammoth_Hot_Springs.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Ipomoea_batatas_%28Sweet_Potato%29_Flower.jpg/500px-Ipomoea_batatas_%28Sweet_Potato%29_Flower.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/GingerRoot_Novo_Los_Angeles.jpg/500px-GingerRoot_Novo_Los_Angeles.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Whole_Chicken_Noodle_Soup_%28163937285%29.jpg/500px-Whole_Chicken_Noodle_Soup_%28163937285%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/K9093-1_%288453554475%29.jpg/500px-K9093-1_%288453554475%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Meat_sandwich_with_grated_Parmesan.jpg/500px-Meat_sandwich_with_grated_Parmesan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Baby_Bell_pepper_%27%27Capsicum_annuum%27%27_.jpg/500px-Baby_Bell_pepper_%27%27Capsicum_annuum%27%27_.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/HSBC%2C_126_The_Parade%2C_Leamington_Spa_%286277666919%29.jpg/500px-HSBC%2C_126_The_Parade%2C_Leamington_Spa_%286277666919%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Thailand_trip_smoothie_-_strawberries%2C_banana%2C_beet_root%2C_coconut_water%2C_ginger_%2811476766023%29.jpg/500px-Thailand_trip_smoothie_-_strawberries%2C_banana%2C_beet_root%2C_coconut_water%2C_ginger_%2811476766023%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Knoblauch_%28Allium_sativum%29-20200621-RM-085344.jpg/500px-Knoblauch_%28Allium_sativum%29-20200621-RM-085344.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/NFL_Fuel_Up_to_Play_60_Helmet_honor_USDA_for_Dairy_Efforts_%2820130226-OSEC-LSC-0035%29.jpg/500px-NFL_Fuel_Up_to_Play_60_Helmet_honor_USDA_for_Dairy_Efforts_%2820130226-OSEC-LSC-0035%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/The_Bunch_of_Carrots_PH_-_geograph.org.uk_-_4725477.jpg/500px-The_Bunch_of_Carrots_PH_-_geograph.org.uk_-_4725477.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Spring_Creek_Earl_D._Mix_Park_Deer_Park.png/500px-Spring_Creek_Earl_D._Mix_Park_Deer_Park.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://images.openfoodfacts.org/images/products/068/745/622/3537/front_en.27.400.jpg"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Roast_Turkey_Breast.jpg/500px-Roast_Turkey_Breast.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/India_-_Varanasi_green_peas_-_2714.jpg/500px-India_-_Varanasi_green_peas_-_2714.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Mature_eggs_and_caterpillar_of_Melanitis_leda_%28Linnaeus%2C_1758%29_%E2%80%93_Common_Evening_Brown_on_Setaria_verticillata.jpg/500px-Mature_eggs_and_caterpillar_of_Melanitis_leda_%28Linnaeus%2C_1758%29_%E2%80%93_Common_Evening_Brown_on_Setaria_verticillata.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Gasbl%C3%A4schen_--_2022_--_9759.jpg/500px-Gasbl%C3%A4schen_--_2022_--_9759.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Roma_Tomato_Skin_150x.jpg/500px-Roma_Tomato_Skin_150x.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Liat_Portal_for_Foodie_Disorder_-_Afternoon_snack_plate_with_strawberries%2C_blue_cheese%2C_and_whipped_cream.jpg/500px-Liat_Portal_for_Foodie_Disorder_-_Afternoon_snack_plate_with_strawberries%2C_blue_cheese%2C_and_whipped_cream.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Black_bean_dip.jpg/500px-Black_bean_dip.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Wild_turkeys_walking_through_grass_-_DPLA_-_b43ada0ef72b57e685b20f352703314b.jpg/500px-Wild_turkeys_walking_through_grass_-_DPLA_-_b43ada0ef72b57e685b20f352703314b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Extra_Coop_Supermarket%2C_Amfi_Shopping_mall%2C_Os%C3%B8yro%2C_Hordaland%2C_Norway%2C_2018-03-22._Hand_wash_steel_sink_basin%2C_litter_box%2C_paper_towel_dispenser%2C_etc._%28vask_ved_panteautomat%2C_milj%C3%B8stasjon%29_C.jpg/500px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Liat_Portal_for_Foodie_Disorder_-_Linguine_with_Heavy_Whipping_Cream_and_Spinach%2C_with_Salad.jpg/500px-Liat_Portal_for_Foodie_Disorder_-_Linguine_with_Heavy_Whipping_Cream_and_Spinach%2C_with_Salad.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Ginger_Root_in_Concert_2024.jpg/500px-Ginger_Root_in_Concert_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Cucumis_melo_var._cantalupensis_Early_Frame_Prescott_0zz.jpg/500px-Cucumis_melo_var._cantalupensis_Early_Frame_Prescott_0zz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Romaine_Brooks_-_Malerin.jpg/500px-Romaine_Brooks_-_Malerin.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Cuisine_2026-09-09_Thailand_8.jpg/500px-Cuisine_2026-09-09_Thailand_8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Heart_Mountain_Relocation_Center%2C_Heart_Mountain%2C_Wyoming._The_Giant_Pascal_celery_stands_29%22_high_._._._-_NARA_-_539597.jpg/500px-Heart_Mountain_Relocation_Center%2C_Heart_Mountain%2C_Wyoming._The_Giant_Pascal_celery_stands_29%22_high_._._._-_NARA_-_539597.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Organic_Green_Herb_Falafel_House_flat_bread%2C_hummus%2C_house_pickles%2C_marinated_cabbage_and_onions%2C_tahini_sauce%2C_shoestring_potatoes_%2825163072215%29.jpg/500px-Organic_Green_Herb_Falafel_House_flat_bread%2C_hummus%2C_house_pickles%2C_marinated_cabbage_and_onions%2C_tahini_sauce%2C_shoestring_potatoes_%2825163072215%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/NFL_Fuel_Up_to_Play_60_Helmet_honor_USDA_for_Dairy_Efforts_%2820130226-OSEC-LSC-0013%29.jpg/500px-NFL_Fuel_Up_to_Play_60_Helmet_honor_USDA_for_Dairy_Efforts_%2820130226-OSEC-LSC-0013%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/President%27s_Choice_Sparkling_Water%2C_Root_Beer_Flavour_%28French_side%29%2C_2026-02-13.jpg/500px-President%27s_Choice_Sparkling_Water%2C_Root_Beer_Flavour_%28French_side%29%2C_2026-02-13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Illuminated_facade_of_a_restaurant_serving_traditional_food_with_fresh_vegetables_in_Chiyoda%2C_Tokyo.jpg/500px-Illuminated_facade_of_a_restaurant_serving_traditional_food_with_fresh_vegetables_in_Chiyoda%2C_Tokyo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Bowl_of_egg_whites_no_bg.png/500px-Bowl_of_egg_whites_no_bg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Marinara_sauce_ingredients.png/500px-Marinara_sauce_ingredients.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Earl_Grey_Tea_Greek_Yogurt_Cake.jpg/500px-Earl_Grey_Tea_Greek_Yogurt_Cake.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Weeki_Wachee_spring_10079u.jpg/500px-Weeki_Wachee_spring_10079u.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Yvonne_Chaka_Chaka_and_Ali_Kiba.jpg/500px-Yvonne_Chaka_Chaka_and_Ali_Kiba.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/02024_1286_Orange_juice.jpg/500px-02024_1286_Orange_juice.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://images.openfoodfacts.org/images/products/611/124/672/1261/front_fr.118.400.jpg"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Leeds_Corn_Exchange_HDR.jpg/500px-Leeds_Corn_Exchange_HDR.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Different_flavors_of_Wahaha_Vitamin_A%26D_Calcium_Milk_Beverage.jpg/500px-Different_flavors_of_Wahaha_Vitamin_A%26D_Calcium_Milk_Beverage.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Abstract_Tube_Yogurt.jpg/500px-Abstract_Tube_Yogurt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Lemonade_and_teacup.jpg/500px-Lemonade_and_teacup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Bleu_ribbon_veggie_burger_cc_flickr_user_freakapotimus.jpg/500px-Bleu_ribbon_veggie_burger_cc_flickr_user_freakapotimus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/NFL_Fuel_Up_to_Play_60_Helmet_honor_USDA_for_Dairy_Efforts_%2820130226-OSEC-LSC-0005%29.jpg/500px-NFL_Fuel_Up_to_Play_60_Helmet_honor_USDA_for_Dairy_Efforts_%2820130226-OSEC-LSC-0005%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/%22Gingered-Ale%22_-_Ginger%2C_Lime%2C_Demerara_Sugar%2C_Sparkling_Mineral_Water_%289244186905%29.jpg/500px-%22Gingered-Ale%22_-_Ginger%2C_Lime%2C_Demerara_Sugar%2C_Sparkling_Mineral_Water_%289244186905%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://images.openfoodfacts.org/images/products/401/624/103/0573/front_en.47.400.jpg"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Skinny_%26_Sparkly_Vodka_Spritz.jpg/500px-Skinny_%26_Sparkly_Vodka_Spritz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Chicken%2C_penne%2C_greens_hospital_food.JPG/500px-Chicken%2C_penne%2C_greens_hospital_food.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Chicken_with_chestnuts_and_pineapple%2C_avocado%2C_mashed_potato%2C_and_baby_kale_-_Massachusetts.jpg/500px-Chicken_with_chestnuts_and_pineapple%2C_avocado%2C_mashed_potato%2C_and_baby_kale_-_Massachusetts.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Sliced_Red_onion%2C_sweet_pepper_and_cucumber_in_a_plate.jpg/500px-Sliced_Red_onion%2C_sweet_pepper_and_cucumber_in_a_plate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Sterile_distilled_water_01.JPG/500px-Sterile_distilled_water_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Labneh_draining_%285196911229%29.jpg/500px-Labneh_draining_%285196911229%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Coconut_Tree_Magic.jpg/500px-Coconut_Tree_Magic.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/1_Egg_Cooked_5_Minutes_in_Hot_Water.jpg/500px-1_Egg_Cooked_5_Minutes_in_Hot_Water.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Shallots.jpg/500px-Shallots.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Specialty_Italian_Bistro_Mch2016_Sicilian_Baked_Cheese.jpg/500px-Specialty_Italian_Bistro_Mch2016_Sicilian_Baked_Cheese.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/From_coffee_bean_to_instant_coffee_01.jpg/500px-From_coffee_bean_to_instant_coffee_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Young_vendor_in_a_grocery_store_in_Don_Som_%282%29.jpg/500px-Young_vendor_in_a_grocery_store_in_Don_Som_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Just_Desserts_bakery_in_Bridgewater%2C_Massachusetts.jpg/500px-Just_Desserts_bakery_in_Bridgewater%2C_Massachusetts.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Antonio_de_Pereda_-_Still_Life_with_Vegetables_and_Kitchen_Utensils_-_c._1651.jpg/500px-Antonio_de_Pereda_-_Still_Life_with_Vegetables_and_Kitchen_Utensils_-_c._1651.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Operation_Unified_Response_100228-N-ZT986-306.jpg/500px-Operation_Unified_Response_100228-N-ZT986-306.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Oral_hygiene_with_gauze.jpg/500px-Oral_hygiene_with_gauze.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Popcorn_Christian_Church.jpg/500px-Popcorn_Christian_Church.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Lipid_Islands_on_Soap_Bubble.jpg/500px-Lipid_Islands_on_Soap_Bubble.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Village_Pump_Waterfall.jpg/500px-Village_Pump_Waterfall.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/2025-09-26_01_Refrigerated_cargo_shipl_ICE_-_IMO_8412699_-_Bergen%2C_Norway.jpg/500px-2025-09-26_01_Refrigerated_cargo_shipl_ICE_-_IMO_8412699_-_Bergen%2C_Norway.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/150th_Anniversary_of_U_S_Department_of_Agriculture-Historical_imagery_%2820120106-OC-AMW-0075%29.jpg/500px-150th_Anniversary_of_U_S_Department_of_Agriculture-Historical_imagery_%2820120106-OC-AMW-0075%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Seafood_counter_at_HMart.jpg/500px-Seafood_counter_at_HMart.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Dog_meat_Shanghai.jpg/500px-Dog_meat_Shanghai.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/%22Mrs._America_buys_food_with_care%22_-_DPLA_-_a602c824f57c415f1d6813e17342f119.jpg/500px-%22Mrs._America_buys_food_with_care%22_-_DPLA_-_a602c824f57c415f1d6813e17342f119.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Manhattan-eye.jpg/500px-Manhattan-eye.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Poultry_packaged_for_shipment_to_market_-_DPLA_-_1e5257b7845bc2f8d70a5d959a036484.jpg/500px-Poultry_packaged_for_shipment_to_market_-_DPLA_-_1e5257b7845bc2f8d70a5d959a036484.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Myanmar_fried_snacks_%28cropped%29.jpg/500px-Myanmar_fried_snacks_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/The_Quarterly_journal_of_the_Geological_Society_of_London_%2813368815083%29.jpg/500px-The_Quarterly_journal_of_the_Geological_Society_of_London_%2813368815083%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Breakfast_is_frozen_-_geograph.org.uk_-_7369666.jpg/500px-Breakfast_is_frozen_-_geograph.org.uk_-_7369666.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Joss_paper_goods%2C_papier-m%C3%A2ch%C3%A9%2C_2023%2C_H.K._04.jpg/500px-Joss_paper_goods%2C_papier-m%C3%A2ch%C3%A9%2C_2023%2C_H.K._04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Pieter_Brueghel_the_Elder_-_The_Dutch_Proverbs_-_Google_Art_Project.jpg/500px-Pieter_Brueghel_the_Elder_-_The_Dutch_Proverbs_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Granola_b.JPG/500px-Granola_b.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Pizza_%2817451092845%29.jpg/500px-Pizza_%2817451092845%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/US_Navy_111121-N-WJ386-002_Naval_Support_Activity_Mid-South_Sailors_pack_boxes_of_food_for_Thanksgiving_for_local-area_Sailors.jpg/500px-US_Navy_111121-N-WJ386-002_Naval_Support_Activity_Mid-South_Sailors_pack_boxes_of_food_for_Thanksgiving_for_local-area_Sailors.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Blausen_0316_DigestiveSystem.png/500px-Blausen_0316_DigestiveSystem.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Facial_mask.jpg/500px-Facial_mask.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Pralnia_w_zespole_zabudowy_Pa%C5%84stwowego_Szpitala_Klinicznego_nr_1_w_Zabrzu.jpg/500px-Pralnia_w_zespole_zabudowy_Pa%C5%84stwowego_Szpitala_Klinicznego_nr_1_w_Zabrzu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Celeste_box_art_full.png/500px-Celeste_box_art_full.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Milk_facts_of_I_only_want_to_breath_fresh_air.png/500px-Milk_facts_of_I_only_want_to_breath_fresh_air.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Chicken_Egg_without_Eggshell_5859.jpg/500px-Chicken_Egg_without_Eggshell_5859.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/The_Household_of_Sir_Thos._More-1850s-0011.jpg/500px-The_Household_of_Sir_Thos._More-1850s-0011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Breakfast_-_La_Brea_Bakery_Express.jpg/500px-Breakfast_-_La_Brea_Bakery_Express.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Missing_square_edit.gif/500px-Missing_square_edit.gif?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/In_Brezenpanade_panierte_Wei%C3%9Fwurst_mit_Brezenchips_%282%29.jpg/500px-In_Brezenpanade_panierte_Wei%C3%9Fwurst_mit_Brezenchips_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/First_Aid_%287%29.jpg/500px-First_Aid_%287%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Bl.Fruit.jpg/500px-Bl.Fruit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Tortilla_azul.jpg/500px-Tortilla_azul.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/West_Hotel_Christmas_Menu_-_DPLA_-_e06e3152fbe1d529f03e548fb771360e_%28page_2%29.jpg/500px-West_Hotel_Christmas_Menu_-_DPLA_-_e06e3152fbe1d529f03e548fb771360e_%28page_2%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/DEMACO_Short_Goods_Dry_Pasta_Line_1985.tif/lossy-page1-500px-DEMACO_Short_Goods_Dry_Pasta_Line_1985.tif.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/ChronicBackache1033.png/500px-ChronicBackache1033.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Scandia_Menu_-_DPLA_-_f4143b53bae090b614dc313ddf9095e4_%28page_2%29.jpg/500px-Scandia_Menu_-_DPLA_-_f4143b53bae090b614dc313ddf9095e4_%28page_2%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Palak_Paneer_%28Pureed_Spinach_with_cottage_cheese%29_%281517531815%29.jpg/500px-Palak_Paneer_%28Pureed_Spinach_with_cottage_cheese%29_%281517531815%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Secretary_Perdue_meet_CA_Avocado_Comm_at_Rancho_Guejito_Avocado_Farm_%2820190715-OSEC-LSC-1084%29.jpg/500px-Secretary_Perdue_meet_CA_Avocado_Comm_at_Rancho_Guejito_Avocado_Farm_%2820190715-OSEC-LSC-1084%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Bitter_rot_on_a_Honeycrisp_apple.jpg/500px-Bitter_rot_on_a_Honeycrisp_apple.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Pickling_cucumbers_and_tomatoes.jpg/500px-Pickling_cucumbers_and_tomatoes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Coconut_water_vendor.jpg/500px-Coconut_water_vendor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/The_Milk_Carton_Kids_at_9-30_Club_in_Washington_DC_August_2012.jpg/500px-The_Milk_Carton_Kids_at_9-30_Club_in_Washington_DC_August_2012.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Bunch_of_Carrots_-_geograph.org.uk_-_559306.jpg/500px-Bunch_of_Carrots_-_geograph.org.uk_-_559306.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Kangso_Mineral_Water_Bottling_Factory_-_05.jpg/500px-Kangso_Mineral_Water_Bottling_Factory_-_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Midnight_Roma_tomatoes_-_Arlington%2C_MA.jpg/500px-Midnight_Roma_tomatoes_-_Arlington%2C_MA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Cucumis_melo_var._cantalupensis_Early_Frame_Prescott_1zz.jpg/500px-Cucumis_melo_var._cantalupensis_Early_Frame_Prescott_1zz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Chicken_Fillet%2C_Scrambled_Egg_%26_Hash_Brown_Breakfast.jpg/500px-Chicken_Fillet%2C_Scrambled_Egg_%26_Hash_Brown_Breakfast.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Bloody_Mary_Coctail_with_celery_stalk_-_Evan_Swigart.jpg/500px-Bloody_Mary_Coctail_with_celery_stalk_-_Evan_Swigart.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Milk_jug_MET_258991.jpg/500px-Milk_jug_MET_258991.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Fleur_de_poireau_de_pr%C3%A8s.jpg/500px-Fleur_de_poireau_de_pr%C3%A8s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Bowl_of_egg_whites.jpg/500px-Bowl_of_egg_whites.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/RECALLED_-_YoBaby_Peach-Pear_Yogurt_Cups_%2814312958189%29.jpg/500px-RECALLED_-_YoBaby_Peach-Pear_Yogurt_Cups_%2814312958189%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/The_Milk_Carton_Kids_Calvin_College_Grand_Rapids_MI_May_2014.jpg/500px-The_Milk_Carton_Kids_Calvin_College_Grand_Rapids_MI_May_2014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Freeze-dried_strawberry_yogurt_cubes.jpg/500px-Freeze-dried_strawberry_yogurt_cubes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Gerard_ter_Borch_%28II%29_-_The_Glass_of_Lemonade_-_WGA22118.jpg/500px-Gerard_ter_Borch_%28II%29_-_The_Glass_of_Lemonade_-_WGA22118.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/A_milkmaid_in_Dresden_pouring_milk_from_a_churn_into_a_large_mug_for_the_dog_who_is_yoked_to_the_cart_carrying_milk_churns.jpg/500px-A_milkmaid_in_Dresden_pouring_milk_from_a_churn_into_a_large_mug_for_the_dog_who_is_yoked_to_the_cart_carrying_milk_churns.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Frances_%28Appleton%29_Longfellow_to_Reverend_Samuel_Longfellow%2C_26_December_1848_%289c5b8f39-fb53-4e6e-adce-bf46cbdfc64b%29.jpg/500px-Frances_%28Appleton%29_Longfellow_to_Reverend_Samuel_Longfellow%2C_26_December_1848_%289c5b8f39-fb53-4e6e-adce-bf46cbdfc64b%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Delft_pickled_shallots.jpg/500px-Delft_pickled_shallots.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Instant_noodle_balls.jpg/500px-Instant_noodle_balls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Seattle%2C_WA%2C_December_2022_-_043.jpg/500px-Seattle%2C_WA%2C_December_2022_-_043.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Zanthoxylum_rhetsa_-_Dried_fruits_and_seeds_-MHNT.jpg/500px-Zanthoxylum_rhetsa_-_Dried_fruits_and_seeds_-MHNT.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Gluten_strands_in_bread_dough_cropped%2Bbrightened.jpg/500px-Gluten_strands_in_bread_dough_cropped%2Bbrightened.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Face_Cream_-_CiudadEmergente_-_Nicolas_Torregiani_-_Lets_Risk_It.jpg/500px-Face_Cream_-_CiudadEmergente_-_Nicolas_Torregiani_-_Lets_Risk_It.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Woman_in_the_shadow_of_a_conical_hat_made_of_repurposed_bags_of_laundry_detergent_in_Don_Det_Laos.jpg/500px-Woman_in_the_shadow_of_a_conical_hat_made_of_repurposed_bags_of_laundry_detergent_in_Don_Det_Laos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Egg_cartons_with_chicken_eggs_02.jpg/500px-Egg_cartons_with_chicken_eggs_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/DEMACO_Short_Goods_Dry_Pasta_Line_1985.jpg/500px-DEMACO_Short_Goods_Dry_Pasta_Line_1985.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Casse-noix_ouvre-bouteille_01.jpg/500px-Casse-noix_ouvre-bouteille_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/2025.04.10_Milk_Glass_Sugar_Bowl_and_Antique_Glass_Creamer.jpg/500px-2025.04.10_Milk_Glass_Sugar_Bowl_and_Antique_Glass_Creamer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/A_pot_of_cut_spinach_leaves_with_carrots_and_onions.jpg/500px-A_pot_of_cut_spinach_leaves_with_carrots_and_onions.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Simple_Chicken_Fillet_with_Rice_and_a_bowl_of_soup.jpg/500px-Simple_Chicken_Fillet_with_Rice_and_a_bowl_of_soup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Horstrissea_dolinicola%2C_Mount_Ida%2C_Crete%2C_Greece.jpg/500px-Horstrissea_dolinicola%2C_Mount_Ida%2C_Crete%2C_Greece.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Fruit_yogurt_crisp.jpg/500px-Fruit_yogurt_crisp.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Shallot_farm_06.jpg/500px-Shallot_farm_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/1969_-_Grapefruit_Cocktail_-_A-Treat_Soda_Bottlecap_-_Allentown_PA.jpg/500px-1969_-_Grapefruit_Cocktail_-_A-Treat_Soda_Bottlecap_-_Allentown_PA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Bowl_milk_glass.jpg/500px-Bowl_milk_glass.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Composition_of_cream_cheese_-_Sugarologie.png/500px-Composition_of_cream_cheese_-_Sugarologie.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Cooked_Samp_mixed_with_Black_Eye_beans.jpg/500px-Cooked_Samp_mixed_with_Black_Eye_beans.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Instructions_and_information_on_a_laundry_detergent_bottle_by_P%26G_Japan.jpg/500px-Instructions_and_information_on_a_laundry_detergent_bottle_by_P%26G_Japan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Garden_strawberry_%28Fragaria_%C3%97_ananassa%29_halved.jpg/500px-Garden_strawberry_%28Fragaria_%C3%97_ananassa%29_halved.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Avocado_Hass_-_single_and_halved.jpg/500px-Avocado_Hass_-_single_and_halved.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Cavendish_banana_from_Maracaibo.jpg/500px-Cavendish_banana_from_Maracaibo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/2025.04.10_Milk_Glass_Sugar_Bowl_05.jpg/500px-2025.04.10_Milk_Glass_Sugar_Bowl_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Harvesting_Carrots_Adasolai_Anikorai_Dec25_A1M2_00314.jpg/500px-Harvesting_Carrots_Adasolai_Anikorai_Dec25_A1M2_00314.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Bruntal._Chicken_fillets_with_fries_and_popcorn.jpg/500px-Bruntal._Chicken_fillets_with_fries_and_popcorn.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Freeze-dried_fruit_yogurt_crisps.jpg/500px-Freeze-dried_fruit_yogurt_crisps.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Amuse-bouche_-1-_Soda_-_Rhubarb_soda%2C_grapefruit_peel%2C_forget_me_nots.jpg/500px-Amuse-bouche_-1-_Soda_-_Rhubarb_soda%2C_grapefruit_peel%2C_forget_me_nots.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/2025.04.10_Milk_Glass_Sugar_Bowl_08.jpg/500px-2025.04.10_Milk_Glass_Sugar_Bowl_08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  - "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/House_beans_on_toast_-_Black_Mocha_2025-03-13.jpg/500px-House_beans_on_toast_-_Black_Mocha_2025-03-13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"

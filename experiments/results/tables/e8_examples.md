@@ -1,0 +1,8 @@
+Table: Một số truy vấn ví dụ trên tập kiểm thử (sản phẩm đúng in đậm; † là gợi ý từ luật, còn lại từ danh sách phổ biến) {#tbl:e8-examples widths=2.2,4.0,3.1,4.9,1.8 font=10}
+| Tình huống | Giỏ quan sát B | Tập mục tiêu H | 5 gợi ý đầu của Luật + lai | Kết quả |
+|---|---|---|---|---|
+| Trúng nhờ luật | Bag of Organic Bananas; Organic Romaine; Roma Tomato; Organic Half & Half | Organic Raspberries | Organic Hass Avocado†; Organic Strawberries†; Banana†; Organic Baby Spinach†; **Organic Raspberries**† | Trúng 1/1 trong 5 gợi ý đầu |
+| Có luật nhưng trượt | Low-Fat Strawberry Banana on the Bottom Greek Yogurt; Banana; Oatmeal Squares Brown Sugar; Unsweetened Original Almond Breeze Almond Milk | Orange Bell Pepper | Organic Baby Spinach†; Organic Avocado†; Organic Strawberries†; Organic Fuji Apple†; Strawberries† | Trúng 0/1 trong 5 gợi ý đầu; bỏ 2 sản phẩm ngoài V |
+| Giỏ một sản phẩm | 37% Less Sodium Soy Sauce | Diet Coke Soda | Banana; Bag of Organic Bananas; Organic Strawberries; Organic Baby Spinach; Organic Hass Avocado | Trúng 0/1 trong 5 gợi ý đầu; bỏ 8 sản phẩm ngoài V |
+| Mục tiêu toàn hàng đuôi dài | Energy Tropical Citrus Vitamin Water Drink; VitaminWater Zero™ XXX Acai Blueberry Pomegranate; Zero Rise Orange | Zero Vitamin Water | Banana; Bag of Organic Bananas; Organic Strawberries; Organic Baby Spinach; Organic Hass Avocado | Trúng 0/1 trong 5 gợi ý đầu; bỏ 1 sản phẩm ngoài V |
+| Đơn có sản phẩm ngoài vocabulary | Watermelon Chunks; Original No Pulp 100% Florida Orange Juice; Sea Salt Baked Potato Chips; Organic Spring Mix Salad | Strawberries | Banana†; Organic Baby Spinach†; Organic Strawberries†; Bag of Organic Bananas†; Cucumber Kirby† | Trúng 0/1 trong 5 gợi ý đầu; bỏ 1 sản phẩm ngoài V |

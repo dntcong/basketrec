@@ -1,0 +1,36 @@
+{
+ "dev": {
+  "n_transactions": 80000,
+  "n_products": 33188,
+  "basket_mean": 10.11965,
+  "basket_median": 8.0,
+  "basket_max": 92,
+  "empty_after_vocab": 1344,
+  "single_after_vocab": 5396,
+  "eligible": 73260,
+  "rows": 809572,
+  "rows_in_vocab": 662891,
+  "oov_rate": 0.18118339072991652,
+  "banana_support": 0.14795,
+  "n_support_001": 103,
+  "n_support_0001": 1795
+ },
+ "test": {
+  "n_transactions": 20000,
+  "n_products": 21467,
+  "basket_mean": 9.9818,
+  "basket_median": 8.0,
+  "basket_max": 91,
+  "empty_after_vocab": 372,
+  "single_after_vocab": 1358,
+  "eligible": 18270,
+  "rows": 199636,
+  "rows_in_vocab": 162244,
+  "oov_rate": 0.18730088761546015,
+  "banana_support": 0.1469,
+  "n_support_001": 101,
+  "n_support_0001": 1841
+ },
+ "density": 0.0016572275,
+ "encode_seconds": 0.4287742000014987
+}

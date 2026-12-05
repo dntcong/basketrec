@@ -1,0 +1,391 @@
+openapi: 3.1.0
+info:
+  title: BasketRec API
+  version: 1.0.0
+  description: >-
+    API gợi ý sản phẩm theo giỏ hàng bằng luật kết hợp (khóa luận "Xây dựng hệ thống khuyến nghị sản phẩm bằng
+    luật kết hợp – Phân tích giỏ hàng"). Luật được khai phá ngoại tuyến trong notebook thực nghiệm và lưu ở kho
+    SQLite; dịch vụ chỉ đọc kho luật.
+servers:
+  - url: /api/v1
+tags:
+  - name: Gợi ý
+  - name: Sản phẩm
+  - name: Luật và cấu hình
+  - name: Hệ thống
+paths:
+  /recommend:
+    post:
+      tags: [Gợi ý]
+      summary: Gợi ý sản phẩm cho giỏ hàng
+      description: >-
+        Cài đặt Thuật toán 3.1: tìm luật có tiền đề nằm trọn trong giỏ và lift > 1, tính điểm theo hàm điểm của cấu
+        hình đang dùng, sắp xếp (hòa thì confidence giảm, support_count giảm, product_id tăng) và lấp đầy bằng sản
+        phẩm phổ biến chưa có trong giỏ.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecommendRequest" }
+            example: { cart_items: [47766, 21137], top_n: 5 }
+      responses:
+        "200":
+          description: Danh sách gợi ý
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecommendResponse" }
+        "400": { $ref: "#/components/responses/InvalidJson" }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /products:
+    get:
+      tags: [Sản phẩm]
+      summary: Tìm sản phẩm theo tên, ngành hàng, quầy hàng (có phân trang)
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: Một phần tên sản phẩm }
+        - { name: department_id, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: aisle_id, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200":
+          description: Một trang sản phẩm, sắp theo độ phổ biến giảm dần
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Product" } }
+                  total: { type: integer }
+                  page: { type: integer }
+                  page_size: { type: integer }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /products/popular:
+    get:
+      tags: [Sản phẩm]
+      summary: Sản phẩm phổ biến nhất theo cấu hình đang dùng
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        "200":
+          description: Danh sách phổ biến
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  config_id: { type: string }
+                  items: { type: array, items: { $ref: "#/components/schemas/Product" } }
+  /products/{id}:
+    get:
+      tags: [Sản phẩm]
+      summary: Chi tiết một sản phẩm
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Sản phẩm
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /departments:
+    get:
+      tags: [Sản phẩm]
+      summary: Danh sách ngành hàng kèm số sản phẩm
+      responses:
+        "200":
+          description: Ngành hàng
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        department_id: { type: integer }
+                        name: { type: string, description: Tên tiếng Việt }
+                        name_en: { type: string, description: Tên gốc trong bộ dữ liệu }
+                        n_products: { type: integer }
+  /aisles:
+    get:
+      tags: [Sản phẩm]
+      summary: Danh sách quầy hàng, có thể lọc theo ngành hàng
+      parameters:
+        - { name: department_id, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Quầy hàng
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        aisle_id: { type: integer }
+                        name: { type: string }
+  /rules:
+    get:
+      tags: [Luật và cấu hình]
+      summary: Luật của cấu hình đang dùng (lọc, sắp xếp, phân trang)
+      parameters:
+        - { name: sort, in: query, schema: { type: string, enum: [lift, confidence, support], default: lift } }
+        - { name: min_lift, in: query, schema: { type: number, minimum: 0 } }
+        - { name: min_confidence, in: query, schema: { type: number, minimum: 0, maximum: 1 } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: Tên sản phẩm ở tiền đề hoặc hệ quả }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200":
+          description: Một trang luật
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  config_id: { type: string }
+                  total: { type: integer }
+                  page: { type: integer }
+                  page_size: { type: integer }
+                  items: { type: array, items: { $ref: "#/components/schemas/Rule" } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /rules/graph:
+    get:
+      tags: [Luật và cấu hình]
+      summary: Đồ thị cặp sản phẩm từ các luật một tiền đề có lift cao nhất
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 40 } }
+      responses:
+        "200":
+          description: Nút là sản phẩm, cạnh là luật (tiền đề → hệ quả)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  config_id: { type: string }
+                  nodes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        name: { type: string }
+                        department: { type: string }
+                        image_url: { type: [string, "null"] }
+                  edges:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rule_id: { type: integer }
+                        source: { type: integer }
+                        target: { type: integer }
+                        lift: { type: number }
+                        confidence: { type: number }
+                        support_count: { type: integer }
+  /configs:
+    get:
+      tags: [Luật và cấu hình]
+      summary: Các cấu hình luật trong kho và cấu hình đang dùng
+      responses:
+        "200":
+          description: Cấu hình
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  active_config: { type: string }
+                  items: { type: array, items: { $ref: "#/components/schemas/MiningConfig" } }
+  /configs/{id}/activate:
+    post:
+      tags: [Luật và cấu hình]
+      summary: Chuyển sang cấu hình luật khác (giữ trong bộ nhớ đến khi khởi động lại)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Cấu hình đang dùng sau khi chuyển
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  active_config: { type: string }
+                  n_rules: { type: integer }
+                  scoring: { type: string }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /health:
+    get:
+      tags: [Hệ thống]
+      summary: Kiểm tra dịch vụ còn hoạt động
+      responses:
+        "200":
+          description: Dịch vụ hoạt động
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, const: ok }
+                  active_config: { type: string }
+  /stats:
+    get:
+      tags: [Hệ thống]
+      summary: Số liệu tổng quan của kho luật
+      responses:
+        "200":
+          description: Số liệu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  active_config: { type: string }
+                  scoring: { type: string }
+                  n_rules: { type: integer }
+                  n_products: { type: integer }
+                  n_vocab: { type: integer }
+                  n_configs: { type: integer }
+components:
+  schemas:
+    RecommendRequest:
+      type: object
+      required: [cart_items]
+      properties:
+        cart_items:
+          type: array
+          maxItems: 100
+          items: { type: integer, minimum: 1 }
+          description: Mã sản phẩm trong giỏ; có thể rỗng, mã trùng bị loại
+        top_n:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+    RecommendResponse:
+      type: object
+      properties:
+        recommendations: { type: array, items: { $ref: "#/components/schemas/Recommendation" } }
+        fallback_used: { type: boolean, description: true khi không có luật nào được kích hoạt }
+        config_id: { type: string }
+        unknown_items: { type: array, items: { type: integer }, description: Mã không có trong danh mục, đã bỏ qua }
+        latency_ms: { type: number, description: Thời gian xử lý phía máy chủ }
+    Recommendation:
+      allOf:
+        - $ref: "#/components/schemas/Product"
+        - type: object
+          properties:
+            score: { type: number, description: Điểm theo hàm điểm; với gợi ý phổ biến là pop(y) }
+            source: { type: string, enum: [rule, popular] }
+            evidence:
+              oneOf:
+                - $ref: "#/components/schemas/Evidence"
+                - type: "null"
+    Evidence:
+      type: object
+      description: Luật có đóng góp lớn nhất cho sản phẩm được gợi ý
+      properties:
+        antecedent: { type: array, items: { type: integer } }
+        consequent: { type: array, items: { type: integer } }
+        support_count: { type: integer }
+        support: { type: number }
+        confidence: { type: number }
+        lift: { type: number }
+    Product:
+      type: object
+      properties:
+        product_id: { type: integer }
+        name: { type: string }
+        aisle_id: { type: integer }
+        aisle: { type: string }
+        department_id: { type: integer }
+        department: { type: string, description: Tên ngành hàng tiếng Việt }
+        department_en: { type: string }
+        popularity: { type: integer, description: Số đơn chứa sản phẩm trong dữ liệu khai phá }
+        in_vocab: { type: boolean, description: Thuộc tập sản phẩm được hỗ trợ (vocabulary) }
+        image_url: { type: [string, "null"] }
+    Rule:
+      type: object
+      properties:
+        rule_id: { type: integer }
+        antecedent:
+          type: array
+          items:
+            type: object
+            properties:
+              product_id: { type: integer }
+              name: { type: string }
+        consequent:
+          type: object
+          properties:
+            product_id: { type: integer }
+            name: { type: string }
+        support_count: { type: integer }
+        support: { type: number }
+        confidence: { type: number }
+        lift: { type: number }
+    MiningConfig:
+      type: object
+      properties:
+        config_id: { type: string }
+        algorithm: { type: string }
+        min_support: { type: number }
+        min_confidence: { type: number }
+        max_len: { type: integer }
+        vocab_size: { type: integer }
+        n_transactions: { type: integer }
+        scoring: { type: string }
+        n_rules: { type: integer }
+        is_default: { type: boolean }
+        active: { type: boolean }
+        description: { type: string }
+        created_at: { type: string }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, enum: [VALIDATION_ERROR, INVALID_JSON, BAD_REQUEST, FORBIDDEN, NOT_FOUND, PAYLOAD_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, INTERNAL_ERROR] }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  message: { type: string }
+  responses:
+    ValidationError:
+      description: Dữ liệu không hợp lệ
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    InvalidJson:
+      description: Thân yêu cầu không phải JSON hợp lệ
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Không tìm thấy
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    PayloadTooLarge:
+      description: Thân yêu cầu vượt giới hạn kích thước
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    UnsupportedMediaType:
+      description: Thân yêu cầu không phải JSON, hoặc bảng mã, kiểu nén không được hỗ trợ
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }

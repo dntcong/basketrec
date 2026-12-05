@@ -1,0 +1,16 @@
+@startuml
+!include _style.iuml
+skinparam defaultFontSize 15
+top to bottom direction
+node "Trình duyệt" as BR {
+  component "Ứng dụng React\n(bản build Vite)" as FE
+}
+node "Máy chủ Node.js" as SV {
+  component "Express\n(REST API, Swagger UI)" as API
+  component "Logic gợi ý\n(RuleIndex, Ranker)" as CORE
+  database "SQLite\n(better-sqlite3)" as DB
+}
+FE -down-> API : HTTP/JSON
+API -right-> CORE
+CORE -right-> DB : đọc luật,\ndanh mục
+@enduml

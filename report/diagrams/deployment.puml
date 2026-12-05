@@ -1,0 +1,18 @@
+@startuml
+!include _style.iuml
+node "Máy tính người dùng" as HOST {
+  component "Trình duyệt\n(http://localhost:8080)" as B
+  node "Docker Engine" as ENGINE {
+    node "Container basketrec\n(node:24.22.2-bookworm-slim)" as CT {
+      component "Express server\n(cổng 8080)" as S
+      artifact "Bản build React\n(frontend/dist)" as FE
+      database "basketrec.db\n(SQLite, chỉ đọc)" as DB
+      folder "images/\n(ảnh sản phẩm)" as IMG
+    }
+  }
+}
+B --> S : HTTP
+S --> FE : phục vụ tệp tĩnh
+S --> DB : nạp luật, danh mục
+S --> IMG : /images/*
+@enduml

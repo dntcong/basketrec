@@ -1,0 +1,58 @@
+/* Trang quan tri luat va cau hinh. Luoi o 1440 px: bang luat 7 phan + do thi 5 phan tren canvas 1136 px. */
+
+.filters .input { height: var(--control-height); }
+#rule-search { width: min(100%, 300px); }
+.inline-field { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.input-short { width: 88px; }
+.segmented { padding: 2px; border-radius: 8px; background: var(--raised); }
+.segmented button { height: 30px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); font-weight: 500; cursor: pointer; }
+.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); border-color: var(--border); }
+
+.rules-layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap); align-items: start; }
+.panel > header h2 { font-size: var(--fs-section); }
+.table { width: 100%; border-collapse: collapse; }
+.table th { height: 36px; padding: 0 12px 0 0; color: var(--muted); font-size: var(--fs-small); font-weight: 400; text-align: left; white-space: nowrap; }
+.table td { height: var(--row-height); padding: 0 12px 0 0; border-top: 1px solid var(--rule); vertical-align: middle; }
+.table th:last-child, .table td:last-child { padding-right: 0; }
+.table th.num, .table td.num { text-align: right; white-space: nowrap; }
+.rules-table td:first-child { width: 42%; }
+.rules-table td:nth-child(2) { width: 30%; }
+.table-skeleton { height: 480px; }
+.network-frame { width: 100%; min-height: 120px; }
+.network { display: block; width: 100%; height: auto; }
+.network-label { font-size: 12px; fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.network-skeleton { aspect-ratio: 1; }
+.section-note { margin-top: 8px; }
+
+/* cau hinh: cot nhan 340 px canh khung thong so, lap day be ngang tam trang */
+.settings-row { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px; padding: 28px 0; border-top: 1px solid var(--border); }
+.settings-label { display: grid; gap: 6px; align-content: start; }
+.settings-label p { color: var(--muted); }
+.settings-panel { display: grid; gap: 16px; padding: 16px 20px; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--border); }
+.kv.compact { border-top: 0; }
+.kv.compact > div { grid-template-columns: 160px minmax(0, 1fr); padding: 10px 0; }
+.kv.compact > div:last-child { border-bottom: 0; }
+.kv.compact dd.num { justify-self: start; }
+.settings-actions { display: flex; align-items: center; gap: 16px; }
+.settings-actions .meta { color: var(--muted); font-size: var(--fs-small); }
+.pill.pill-positive { height: 24px; padding: 0 10px; background: var(--pill-positive-bg); color: var(--pill-positive-ink); }
+.notice { margin-bottom: 16px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); }
+.notice.is-error { border-color: #f3c3c3; color: var(--pill-negative-ink); }
+
+@media (max-width: 1180px) {
+  .rules-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .filters .spacer { display: none; }
+  .filters .segmented { grid-column: 1 / -1; }
+  #rule-search { grid-column: 1 / -1; width: 100%; }
+  .settings-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .kv.compact > div { grid-template-columns: 130px minmax(0, 1fr); }
+  .rules-table thead { display: none; }
+  .rules-table, .rules-table tbody, .rules-table tr, .rules-table td { display: block; width: auto !important; }
+  .rules-table tr { padding: 10px 0; border-top: 1px solid var(--rule); }
+  .rules-table td { height: auto; padding: 0; border: 0; }
+  .rules-table td.num { display: inline; margin-right: 12px; color: var(--muted); font-size: var(--fs-small); }
+  .rules-table td:nth-child(2)::before { content: "→ "; color: var(--rule-hue); }
+}

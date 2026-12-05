@@ -1,0 +1,63 @@
+@startuml
+!include _style.iuml
+hide circle
+hide methods
+entity "departments" as departments {
+  * department_id : INTEGER <<PK>>
+  --
+  department : TEXT
+}
+entity "aisles" as aisles {
+  * aisle_id : INTEGER <<PK>>
+  --
+  aisle : TEXT
+}
+entity "products" as products {
+  * product_id : INTEGER <<PK>>
+  --
+  product_name : TEXT
+  aisle_id : INTEGER <<FK>>
+  department_id : INTEGER <<FK>>
+  train_count : INTEGER
+  in_vocab : INTEGER
+}
+entity "mining_configs" as configs {
+  * config_id : TEXT <<PK>>
+  --
+  algorithm : TEXT
+  min_support : REAL
+  min_confidence : REAL
+  max_len : INTEGER
+  vocab_size : INTEGER
+  n_transactions : INTEGER
+  scoring : TEXT
+  n_rules : INTEGER
+  is_default : INTEGER
+  description : TEXT
+  created_at : TEXT
+}
+entity "rules" as rules {
+  * rule_id : INTEGER <<PK>>
+  --
+  config_id : TEXT <<FK>>
+  antecedent_key : TEXT
+  consequent_key : TEXT
+  antecedent_len : INTEGER
+  support_count : INTEGER
+  support : REAL
+  confidence : REAL
+  lift : REAL
+}
+entity "popular_items" as popular {
+  * config_id : TEXT <<PK, FK>>
+  * rank : INTEGER <<PK>>
+  --
+  product_id : INTEGER <<FK>>
+  count : INTEGER
+}
+products }o--|| aisles
+products }o--|| departments
+rules }o--|| configs
+popular }o--|| configs
+popular }o--|| products
+@enduml

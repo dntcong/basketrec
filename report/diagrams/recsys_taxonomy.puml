@@ -1,0 +1,37 @@
+@startmindmap
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor #ffffff
+    LineColor #2a78d6
+    FontName "Serif"
+    FontSize 13
+    RoundCorner 10
+    Padding 6
+    Margin 4
+  }
+  :depth(0) {
+    BackgroundColor #cde2fb
+    FontStyle bold
+  }
+  arrow {
+    LineColor #898781
+  }
+}
+</style>
+skinparam dpi 200
+* Hệ khuyến nghị
+** Lọc theo nội dung
+*** Thuộc tính sản phẩm
+*** Hồ sơ sở thích người dùng
+** Lọc cộng tác
+*** Dựa trên người dùng (user-based)
+*** Dựa trên sản phẩm (item-based)
+*** Mô hình nhân tố ẩn (phân rã ma trận)
+** Phương pháp lai
+*** Kết hợp nội dung và cộng tác
+** Gợi ý theo ngữ cảnh giỏ hàng, phiên
+***[#fde3d6] Luật kết hợp (phân tích giỏ hàng)
+*** Gợi ý theo phiên (GRU4Rec)
+*** Gợi ý giỏ hàng kế tiếp (FPMC, DREAM, TIFU-KNN)
+@endmindmap

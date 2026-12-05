@@ -1,0 +1,19 @@
+references:
+  - id: a1993
+    type: conference
+    authors: [R. Agrawal, T. Imieliński, A. Swami]
+    title: Mining association rules between sets of items in large databases
+    venue: Proc. ACM SIGMOD Int. Conf. Management of Data
+    year: 1993
+    pages: "207–216"
+    doi: 10.1145/170035.170072
+  - id: b2005
+    type: journal
+    authors: [G. Adomavicius, A. Tuzhilin]
+    title: Toward the next generation of recommender systems
+    venue: IEEE Trans. Knowl. Data Eng.
+    volume: "17"
+    issue: "6"
+    pages: "734–749"
+    year: 2005
+    doi: 10.1109/TKDE.2005.99

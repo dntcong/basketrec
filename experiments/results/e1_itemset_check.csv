@@ -1,0 +1,8 @@
+min_support,min_count,n_len1,n_len2,n_len3,n_itemsets,match,note
+0.0005,40,3501,6129,1558,11188,True,Khớp
+0.001,80,1795,1960,254,4009,True,Khớp
+0.002,160,835,581,23,1439,True,Khớp
+0.005,400,258,81,0,339,True,Khớp
+0.01,800,103,15,0,118,True,Khớp
+0.03,2400,16,0,0,16,True,Khớp
+0.05,4000,6,0,0,6,True,Khớp

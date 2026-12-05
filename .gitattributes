@@ -1,0 +1,15 @@
+# Mac dinh: tep van ban luu voi ket thuc dong LF (tranh loi khi build Docker tren Linux)
+* text=auto eol=lf
+
+# Du lieu Instacart luu bang Git LFS
+Data/*.csv filter=lfs diff=lfs merge=lfs -text
+
+# Tep nhi phan
+*.docx binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.db binary
+*.ps1 text eol=crlf

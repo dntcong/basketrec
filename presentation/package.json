@@ -1,0 +1,16 @@
+{
+  "name": "basketrec-defense-slides",
+  "private": true,
+  "description": "Sinh slide bao ve khoa luan BasketRec tu so lieu thuc nghiem",
+  "scripts": {
+    "build": "node build_slides.js",
+    "demo": "node record_demo.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "4.0.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

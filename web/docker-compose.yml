@@ -1,0 +1,16 @@
+# Chay BasketRec bang mot lenh: docker compose -f web/docker-compose.yml up -d --build
+# Cong ngoai doi bang bien APP_PORT (mac dinh 8080); bien cua ung dung dat trong web/.env (xem web/.env.example).
+services:
+  basketrec:
+    build:
+      context: .
+    image: basketrec-web:1.0.0
+    container_name: basketrec
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "8080"        # cong trong container co dinh, khop voi ben phai cua ports; PORT trong .env khong doi duoc
+    restart: unless-stopped

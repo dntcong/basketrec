@@ -1,0 +1,465 @@
+{
+ "env": {
+  "cpu": "11th Gen Intel(R) Core(TM) i7-11700 @ 2.50GHz",
+  "physical_cores": "8",
+  "logical_cores": "16",
+  "ram_gb": "63.8",
+  "disk": "Samsung SSD 980 1TB (SSD, NVMe)",
+  "os": "Windows-11-10.0.26200-SP0",
+  "os_release": "Windows 11 (build 10.0.26200)",
+  "python": "3.12.10",
+  "pandas": "3.1.1",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "mlxtend": "0.25.0",
+  "matplotlib": "3.11.2",
+  "networkx": "3.7",
+  "pyarrow": "26.0.1",
+  "nbconvert": "7.17.2",
+  "jupytext": "1.19.6",
+  "locust": "2.47.0",
+  "psutil": "7.2.2"
+ },
+ "data": {
+  "n_dev": "80.000",
+  "n_test": "20.000",
+  "eligible_test": "18.270",
+  "oov_test": "18,73%",
+  "banana_support": "14,79%",
+  "density": "0,00166",
+  "empty_dev": "1.344"
+ },
+ "e1": {
+  "n_transactions": "80.000",
+  "encode_s": "0,43",
+  "all_match": true,
+  "lowest": {
+   "support": "0,0005",
+   "min_count": "40",
+   "n_itemsets": "11.188",
+   "apriori_s": "9,43",
+   "apriori_mb": "863,0",
+   "speedup_apriori": "1,00",
+   "memratio_apriori": "1,00",
+   "apriori_s_en": "9.43",
+   "speedup_apriori_en": "1.00",
+   "memratio_apriori_en": "1.00",
+   "fpgrowth_s": "3,32",
+   "fpgrowth_mb": "142,1",
+   "speedup_fpgrowth": "2,84",
+   "memratio_fpgrowth": "6,07",
+   "fpgrowth_s_en": "3.32",
+   "speedup_fpgrowth_en": "2.84",
+   "memratio_fpgrowth_en": "6.07",
+   "eclat_s": "23,68",
+   "eclat_mb": "51,4",
+   "speedup_eclat": "0,40",
+   "memratio_eclat": "16,78",
+   "eclat_s_en": "23.68",
+   "speedup_eclat_en": "0.40",
+   "memratio_eclat_en": "16.78"
+  },
+  "highest": {
+   "support": "0,05",
+   "min_count": "4.000",
+   "n_itemsets": "6",
+   "apriori_s": "0,12",
+   "apriori_mb": "1,0",
+   "speedup_apriori": "1,00",
+   "memratio_apriori": "1,00",
+   "apriori_s_en": "0.12",
+   "speedup_apriori_en": "1.00",
+   "memratio_apriori_en": "1.00",
+   "fpgrowth_s": "0,16",
+   "fpgrowth_mb": "5,2",
+   "speedup_fpgrowth": "0,72",
+   "memratio_fpgrowth": "0,19",
+   "fpgrowth_s_en": "0.16",
+   "speedup_fpgrowth_en": "0.72",
+   "memratio_fpgrowth_en": "0.19",
+   "eclat_s": "0,07",
+   "eclat_mb": "8,1",
+   "speedup_eclat": "1,68",
+   "memratio_eclat": "0,12",
+   "eclat_s_en": "0.07",
+   "speedup_eclat_en": "1.68",
+   "memratio_eclat_en": "0.12"
+  },
+  "speedup_range": "0,63–2,84",
+  "speedup_range_en": "0.63–2.84"
+ },
+ "e2": {
+  "support": "0,002",
+  "n_min": "10.000",
+  "n_max": "500.000",
+  "apriori": {
+   "slope": "0,78",
+   "time_max_s": "8,84",
+   "growth": "22,0"
+  },
+  "fpgrowth": {
+   "slope": "0,96",
+   "time_max_s": "9,92",
+   "growth": "45,2"
+  },
+  "eclat": {
+   "slope": "1,04",
+   "time_max_s": "13,88",
+   "growth": "57,5"
+  }
+ },
+ "sel": {
+  "min_support": "0,0005",
+  "min_support_en": "0.0005",
+  "min_confidence": "0,01",
+  "min_confidence_en": "0.01",
+  "scoring": "Σ w(r)",
+  "knn_k": "100",
+  "valid_metric": "0,0775",
+  "n_valid_queries": "9.112",
+  "n_rules_train": "15.464",
+  "valid_toppop": "0,0578"
+ },
+ "e4": {
+  "k": "10",
+  "n_test_queries": "18.270",
+  "n_rules": "15.362",
+  "rule_hit_rate": "90,2%",
+  "fallback_rate": "9,8%",
+  "oov_rate": "18,7%",
+  "random": {
+   "p10": "0,0003",
+   "r10": "0,0017",
+   "hr10": "0,0031",
+   "ndcg10": "0,0009",
+   "p10_en": "0.0003",
+   "r10_en": "0.0017",
+   "hr10_en": "0.0031",
+   "ndcg10_en": "0.0009",
+   "coverage": "100,0%"
+  },
+  "toppop": {
+   "p10": "0,0152",
+   "r10": "0,0944",
+   "hr10": "0,1452",
+   "ndcg10": "0,0592",
+   "p10_en": "0.0152",
+   "r10_en": "0.0944",
+   "hr10_en": "0.1452",
+   "ndcg10_en": "0.0592",
+   "coverage": "0,3%"
+  },
+  "knn": {
+   "p10": "0,0221",
+   "r10": "0,1408",
+   "hr10": "0,2055",
+   "ndcg10": "0,0904",
+   "p10_en": "0.0221",
+   "r10_en": "0.1408",
+   "hr10_en": "0.2055",
+   "ndcg10_en": "0.0904",
+   "coverage": "90,8%"
+  },
+  "pure": {
+   "p10": "0,0186",
+   "r10": "0,1150",
+   "hr10": "0,1736",
+   "ndcg10": "0,0767",
+   "p10_en": "0.0186",
+   "r10_en": "0.1150",
+   "hr10_en": "0.1736",
+   "ndcg10_en": "0.0767",
+   "coverage": "4,4%"
+  },
+  "hybrid": {
+   "p10": "0,0194",
+   "r10": "0,1230",
+   "hr10": "0,1817",
+   "ndcg10": "0,0810",
+   "p10_en": "0.0194",
+   "r10_en": "0.1230",
+   "hr10_en": "0.1817",
+   "ndcg10_en": "0.0810",
+   "coverage": "4,4%"
+  },
+  "significance_text": "chênh lệch NDCG@10 là 0,0217 với khoảng tin cậy 95% [0,0197; 0,0237], có ý nghĩa thống kê.",
+  "significance_text_en": "the NDCG@10 difference is 0.0217 with a 95% confidence interval of [0.0197, 0.0237], which is statistically significant."
+ },
+ "e4_bootstrap": {
+  "hybrid_vs_toppop": {
+   "p": {
+    "diff": "0,0042",
+    "low": "0,0038",
+    "high": "0,0046",
+    "relative": "27,7%",
+    "significant": true
+   },
+   "r": {
+    "diff": "0,0287",
+    "low": "0,0258",
+    "high": "0,0315",
+    "relative": "30,4%",
+    "significant": true
+   },
+   "hr": {
+    "diff": "0,0365",
+    "low": "0,0328",
+    "high": "0,0402",
+    "relative": "25,1%",
+    "significant": true
+   },
+   "ndcg": {
+    "diff": "0,0217",
+    "low": "0,0197",
+    "high": "0,0237",
+    "relative": "36,7%",
+    "significant": true
+   }
+  },
+  "hybrid_vs_knn": {
+   "p": {
+    "diff": "−0,0026",
+    "low": "−0,0031",
+    "high": "−0,0022",
+    "relative": "−12,0%",
+    "significant": true
+   },
+   "r": {
+    "diff": "−0,0178",
+    "low": "−0,0212",
+    "high": "−0,0143",
+    "relative": "−12,6%",
+    "significant": true
+   },
+   "hr": {
+    "diff": "−0,0238",
+    "low": "−0,0278",
+    "high": "−0,0198",
+    "relative": "−11,6%",
+    "significant": true
+   },
+   "ndcg": {
+    "diff": "−0,0094",
+    "low": "−0,0116",
+    "high": "−0,0073",
+    "relative": "−10,4%",
+    "significant": true
+   }
+  },
+  "pure_vs_toppop": {
+   "p": {
+    "diff": "0,0034",
+    "low": "0,0030",
+    "high": "0,0038",
+    "relative": "22,3%",
+    "significant": true
+   },
+   "r": {
+    "diff": "0,0206",
+    "low": "0,0174",
+    "high": "0,0237",
+    "relative": "21,9%",
+    "significant": true
+   },
+   "hr": {
+    "diff": "0,0284",
+    "low": "0,0245",
+    "high": "0,0323",
+    "relative": "19,6%",
+    "significant": true
+   },
+   "ndcg": {
+    "diff": "0,0174",
+    "low": "0,0153",
+    "high": "0,0195",
+    "relative": "29,4%",
+    "significant": true
+   }
+  }
+ },
+ "e5": {
+  "conf": {
+   "valid": "0,0772",
+   "test": "0,0779"
+  },
+  "lift": {
+   "valid": "0,0453",
+   "test": "0,0451"
+  },
+  "conf_lift": {
+   "valid": "0,0734",
+   "test": "0,0742"
+  },
+  "weighted_max": {
+   "valid": "0,0775",
+   "test": "0,0788"
+  },
+  "weighted_sum": {
+   "valid": "0,0795",
+   "test": "0,0810"
+  },
+  "noisy_or": {
+   "valid": "0,0753",
+   "test": "0,0776"
+  }
+ },
+ "e6": {
+  "m1000_len2": {
+   "ndcg": "0,1178",
+   "rules": "10.685",
+   "rule_hit_rate": "97,1%",
+   "oov": "46,0%"
+  },
+  "m1000_len3": {
+   "ndcg": "0,1180",
+   "rules": "15.389",
+   "rule_hit_rate": "97,1%",
+   "oov": "46,0%"
+  },
+  "m2000_len2": {
+   "ndcg": "0,0967",
+   "rules": "10.757",
+   "rule_hit_rate": "94,1%",
+   "oov": "34,0%"
+  },
+  "m2000_len3": {
+   "ndcg": "0,0964",
+   "rules": "15.464",
+   "rule_hit_rate": "94,1%",
+   "oov": "34,0%"
+  },
+  "m5000_len2": {
+   "ndcg": "0,0791",
+   "rules": "10.757",
+   "rule_hit_rate": "90,8%",
+   "oov": "18,7%"
+  },
+  "m5000_len3": {
+   "ndcg": "0,0795",
+   "rules": "15.464",
+   "rule_hit_rate": "90,8%",
+   "oov": "18,7%"
+  },
+  "m10000_len2": {
+   "ndcg": "0,0765",
+   "rules": "10.757",
+   "rule_hit_rate": "89,4%",
+   "oov": "9,4%"
+  },
+  "m10000_len3": {
+   "ndcg": "0,0766",
+   "rules": "15.464",
+   "rule_hit_rate": "89,4%",
+   "oov": "9,4%"
+  }
+ },
+ "e7": {
+  "toppop": {
+   "precision": "0,0152 ± 0,0001",
+   "recall": "0,0927 ± 0,0011",
+   "hitrate": "0,1443 ± 0,0012",
+   "ndcg": "0,0584 ± 0,0011"
+  },
+  "knn": {
+   "precision": "0,0226 ± 0,0003",
+   "recall": "0,1423 ± 0,0010",
+   "hitrate": "0,2083 ± 0,0023",
+   "ndcg": "0,0917 ± 0,0012"
+  },
+  "pure": {
+   "precision": "0,0189 ± 0,0003",
+   "recall": "0,1137 ± 0,0020",
+   "hitrate": "0,1748 ± 0,0022",
+   "ndcg": "0,0765 ± 0,0017"
+  },
+  "hybrid": {
+   "precision": "0,0197 ± 0,0003",
+   "recall": "0,1218 ± 0,0019",
+   "hitrate": "0,1831 ± 0,0021",
+   "ndcg": "0,0808 ± 0,0016"
+  },
+  "diff_ndcg": "0,0223 ± 0,0013",
+  "n_significant": "5",
+  "n_seeds": "5"
+ },
+ "e8": {
+  "arp": {
+   "random": "0,0016",
+   "toppop": "0,0698",
+   "knn": "0,0425",
+   "pure": "0,0501",
+   "hybrid": "0,0622"
+  },
+  "gini": {
+   "random": "0,092",
+   "toppop": "0,998",
+   "knn": "0,880",
+   "pure": "0,994",
+   "hybrid": "0,995"
+  }
+ },
+ "rules": {
+  "n_rules": "15.362",
+  "top_lift": "375,85",
+  "top_rule": "Almond Milk Strawberry Yogurt + Almond Milk Peach Yogurt → Almond Milk Blueberry Yogurt",
+  "share_len2": "30,3%"
+ },
+ "figure_1_1_rule": {
+  "antecedent": [
+   "Organic Raspberries",
+   "Organic Hass Avocado"
+  ],
+  "consequent": "Bag of Organic Bananas",
+  "support_count": "275",
+  "support": "0,0034",
+  "confidence": "0,4111",
+  "lift": "3,52"
+ },
+ "export": {
+  "fp_0.0005_0.01": {
+   "n_rules": "15.362",
+   "is_default": true
+  },
+  "fp_0.01_0.1": {
+   "n_rules": "25",
+   "is_default": false
+  },
+  "fp_0.001_0.01": {
+   "n_rules": "4.480",
+   "is_default": false
+  }
+ },
+ "e9": {
+  "users": "50",
+  "p95_ms": "5,0",
+  "p95_ms_en": "5.0",
+  "p50_ms": "3,3",
+  "p99_ms": "7,2",
+  "server_p95_ms": "0,55",
+  "throughput": "49,7",
+  "error_rate": "0,00%",
+  "seq_p50_ms": "2,64",
+  "seq_p95_ms": "3,77",
+  "seq_p99_ms": "5,76",
+  "max_users_p99_ms": "7,7",
+  "seq_server_p95_ms": "0,52",
+  "seq_throughput": "347",
+  "localhost_seq_p50_ms": "44,0",
+  "localhost_seq_p95_ms": "48,0",
+  "localhost_overhead_ms": "41",
+  "max_users": "100",
+  "max_users_p95_ms": "5,3",
+  "slow_ms": "10",
+  "max_ms": "50,2",
+  "n_slow": "22",
+  "target_ms": "100",
+  "target_met": "đạt",
+  "little_max_dev": "1,8%",
+  "little_ok": true,
+  "active_config": "fp_0.0005_0.01",
+  "n_rules": "15.362",
+  "duration": "2m",
+  "measured_on": "2026-11-12",
+  "host": "Windows 11"
+ }
+}
