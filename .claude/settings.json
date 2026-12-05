@@ -1,8 +1,0 @@
-{
-  "enabledPlugins": {
-    "pyright-lsp@claude-plugins-official": true,
-    "data-engineering@claude-plugins-official": true,
-    "dataslayer-marketing-skills@anthropic-plugin-directory": true,
-    "csv-cleanup@anthropic-plugin-directory": true
-  }
-}

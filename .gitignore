@@ -37,3 +37,11 @@ release/
 
 # Ban build bo slide (sinh lai bang npm run build trong presentation/)
 presentation/build/
+
+# Cac file khong dua len repo code
+.claude/
+CLAUDE.md
+presentation/
+report/
+requirements-report.txt
+37_BaoCaoKhoaLuan*
